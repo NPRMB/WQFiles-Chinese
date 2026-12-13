@@ -1,0 +1,32 @@
+name: Build WQFiles Chinese IPA
+
+on:
+  push:
+    branches: [ "**" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Xcode
+        run: |
+          if [ -d /Applications/Xcode.app/Contents/Developer ]; then
+            sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          fi
+          xcodebuild -version
+
+      - name: Build Chinese IPA
+        run: |
+          chmod +x ./build.sh
+          WQ_SKIP_PREFLIGHT=1 WQFILES_FINAL_IPA=WQFiles_Chinese.ipa ./build.sh
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WQFiles_Chinese_ipa
+          path: WQFiles_Chinese.ipa
